@@ -25,32 +25,49 @@ function FederationDiagram() {
   );
 }
 
+/* Maestral is an Angular library, so this renders the same markup its
+   directives produce (msButton, ms-field, msInput, msCheckbox) and styles
+   it with the library's own stylesheet. */
 function ComponentPreview() {
-  const [on, setOn] = useState(true);
-  const [tab, setTab] = useState(0);
+  const [view, setView] = useState(0);
+  const [email, setEmail] = useState('');
+  const [touched, setTouched] = useState(false);
+  const [updates, setUpdates] = useState(true);
+  // Like ms-field: errors appear once the user leaves the field, not while typing
+  const error = touched && !/^\S+@\S+\.\S+$/.test(email) ? 'Enter a valid email address' : null;
+
   return (
     <div className="preview">
       <div className="preview__row">
-        <button className="btn btn--primary btn--sm" type="button">Primary</button>
-        <button className="btn btn--secondary btn--sm" type="button">Secondary</button>
+        <button className="ms-button" type="button">Primary</button>
+        <button className="ms-button" data-variant="secondary" type="button">Secondary</button>
       </div>
-      <div className="preview__row">
-        <div className="segmented" role="tablist">
-          {['Day', 'Week', 'Month'].map((t, i) => (
-            <button key={t} type="button" role="tab" aria-selected={tab === i}
-              className={tab === i ? 'is-active' : ''} onClick={() => setTab(i)}>{t}</button>
-          ))}
-        </div>
-        <button type="button" className={`switch ${on ? 'is-on' : ''}`}
-          role="switch" aria-checked={on} aria-label="Toggle" onClick={() => setOn(!on)}>
-          <span />
-        </button>
+      <div className="preview__row" role="group" aria-label="View">
+        {['Day', 'Week', 'Month'].map((t, i) => (
+          <button key={t} className="ms-button" data-variant="secondary" data-size="sm" type="button"
+            aria-pressed={view === i} onClick={() => setView(i)}>{t}</button>
+        ))}
       </div>
-      <div className="preview__input">
-        <span className="caption">mae-input</span>
-        <div className="fake-input">anamaria@maestral<span className="caret" /></div>
+      <div className="ms-field" data-invalid={error ? '' : undefined}>
+        <label className="ms-field__label" htmlFor="preview-email">Email</label>
+        <p className="ms-field__hint" id="preview-email-hint">Leave the field to check it.</p>
+        {error && (
+          <p className="ms-field__error" id="preview-email-error">
+            <span className="ms-visually-hidden">Error: </span>{error}
+          </p>
+        )}
+        <input className="ms-input" id="preview-email" type="email" autoComplete="off"
+          placeholder="anamaria@maestral" value={email}
+          aria-describedby={error ? 'preview-email-hint preview-email-error' : 'preview-email-hint'}
+          aria-invalid={error ? 'true' : undefined}
+          onChange={(e) => setEmail(e.target.value)} onBlur={() => setTouched(true)} />
       </div>
-      <code className="preview__code">npm i @maestral/ui</code>
+      <label className="ms-choice">
+        <input className="ms-checkbox" type="checkbox" checked={updates}
+          onChange={(e) => setUpdates(e.target.checked)} />
+        Send me release notes
+      </label>
+      <code className="preview__code">npm i maestral</code>
     </div>
   );
 }
@@ -104,9 +121,16 @@ function ProjectText({ p, dark }) {
       <div className="chips">
         {p.tags.map((t) => <span key={t} className={`chip ${dark ? 'chip--dark' : ''}`}>{t}</span>)}
       </div>
-      <a className={`btn-link ${dark ? 'btn-link--dark' : ''}`} href={p.link} target="_blank" rel="noreferrer">
-        View on GitHub ›
-      </a>
+      <div className="project__links">
+        {p.docs && (
+          <a className={`btn-link ${dark ? 'btn-link--dark' : ''}`} href={p.docs} target="_blank" rel="noreferrer">
+            Read the docs ›
+          </a>
+        )}
+        <a className={`btn-link ${dark ? 'btn-link--dark' : ''}`} href={p.link} target="_blank" rel="noreferrer">
+          View on GitHub ›
+        </a>
+      </div>
     </div>
   );
 }

@@ -57,9 +57,10 @@ export const projects = [
     layout: 'split', // text left, live component preview right
     kicker: 'Component library',
     description:
-      'An Angular component library built from scratch, designed to be published on npm and reused across projects.',
-    tags: ['Angular', 'TypeScript', 'npm'],
+      'Accessible Angular components built on native elements and published on npm, with form validation and theming at the core.',
+    tags: ['Angular 22', 'Signal Forms', 'Accessibility', 'npm'],
     link: 'https://github.com/AnamariaMarjanovic/maestral',
+    docs: 'https://maestral.anamaria.dev',
   },
   {
     name: 'Bowling Scoreboard',
